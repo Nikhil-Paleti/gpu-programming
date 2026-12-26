@@ -10,3 +10,13 @@ py_binary(
     "@py_deps//nvidia_cutlass_dsl_libs_cu13"
   ]
 )
+
+py_binary(
+  name = "add5",
+  srcs = ["add5.py"],
+  deps = [
+    "@py_deps//torch",
+    "@py_deps//nvidia_cutlass_dsl",
+    "@py_deps//nvidia_cutlass_dsl_libs_cu13",
+  ],
+)
