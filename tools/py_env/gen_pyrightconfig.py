@@ -1,8 +1,10 @@
-"""Write pyrightconfig.json pointing pyright at Bazel's editor venv.
+"""Write pyrightconfig.json and ty.toml pointing editors at Bazel's editor venv.
 
 Run with the venv's own Python, so every .pth file has already been applied
-to sys.path. Pyright can't execute .pth code, so the extra folders are
-listed for it as extraPaths.
+to sys.path. Pyright and ty can't execute .pth code, so the extra folders are
+listed for them explicitly. Bazel's rules_python leaves pyvenv.cfg empty (no
+home key), which ty rejects as a venv, so ty.toml passes site-packages directly
+via extra-paths.
 """
 import json
 import os
@@ -29,4 +31,20 @@ config = {
 with open("pyrightconfig.json", "w") as f:
     json.dump(config, f, indent=2)
     f.write("\n")
-print(f"Wrote pyrightconfig.json ({len(extra)} extra path(s))")
+
+ty_paths = [os.path.relpath(site, root), *extra]
+ty_lines = [
+    "[environment]",
+    f"python-version = {json.dumps(ver)}",
+    "extra-paths = [",
+    *[f"  {json.dumps(p)}," for p in ty_paths],
+    "]",
+    "",
+    "[src]",
+    'exclude = ["**/bazel-*"]',
+    "",
+]
+with open("ty.toml", "w") as f:
+    f.write("\n".join(ty_lines))
+
+print(f"Wrote pyrightconfig.json and ty.toml ({len(extra)} extra path(s))")

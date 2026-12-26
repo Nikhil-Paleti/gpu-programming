@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Re-lock Python deps with uv, export them for Bazel, rebuild the editor venv,
-# and regenerate pyrightconfig.json from it.
+# and regenerate pyrightconfig.json and ty.toml from it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
